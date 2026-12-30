@@ -206,10 +206,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// === CONFIGURACIÓN DEL TORNEO ===
 const ACCESS_PIN = "1234";
-// Pega aquí tu URL de Firebase Realtime Database (sin barra final), ej:
-// const FIREBASE_BASE_URL = "https://aljamar-zaudin-default-rtdb.europe-west1.firebasedatabase.app";
 const FIREBASE_BASE_URL = "https://aljamar2vs5-default-rtdb.europe-west1.firebasedatabase.app";
 
 const HOLES = [
@@ -244,39 +241,101 @@ const DEFAULT_STATE = {
   resultsPair: Array.from({length:3}, () => Array(18).fill(null))
 };
 
+function normalizeState(data) {
+  const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  if (!data || typeof data !== 'object') return base;
+  const out = Object.assign(base, data);
+  out.format = data.format === 'pair' ? 'pair' : 'ind';
+  out.allowance = [100, 95, 85].includes(Number(data.allowance)) ? Number(data.allowance) : 100;
+  out.tee = TEES[data.tee] ? data.tee : 'amarillas';
+
+  ['teamA2', 'teamA5'].forEach((teamKey) => {
+    const src = Array.isArray(data[teamKey]) ? data[teamKey] : Object.values(data[teamKey] || {});
+    out[teamKey] = Array.from({ length: 6 }, (_, i) => {
+      const p = src[i] || DEFAULT_STATE[teamKey][i];
+      const hiNum = Number(String(p?.hi ?? '').replace(',', '.'));
+      return {
+        name: typeof p?.name === 'string' && p.name.trim() ? p.name : DEFAULT_STATE[teamKey][i].name,
+        hi: Number.isFinite(hiNum) ? hiNum : DEFAULT_STATE[teamKey][i].hi
+      };
+    });
+  });
+
+  const srcInd = Array.isArray(data.pairingsInd) ? data.pairingsInd : Object.values(data.pairingsInd || {});
+  out.pairingsInd = Array.from({ length: 6 }, (_, i) => {
+    const pr = srcInd[i] || DEFAULT_STATE.pairingsInd[i];
+    const a2 = Number(pr?.a2), a5 = Number(pr?.a5);
+    return {
+      a2: Number.isInteger(a2) && a2 >= 0 && a2 < 6 ? a2 : i,
+      a5: Number.isInteger(a5) && a5 >= 0 && a5 < 6 ? a5 : i
+    };
+  });
+
+  const srcPair = Array.isArray(data.pairingsPair) ? data.pairingsPair : Object.values(data.pairingsPair || {});
+  out.pairingsPair = Array.from({ length: 3 }, (_, i) => {
+    const pr = srcPair[i] || DEFAULT_STATE.pairingsPair[i];
+    const normSide = (side, fallback) => {
+      const arr = Array.isArray(side) ? side : Object.values(side || {});
+      return [
+        Number.isInteger(Number(arr[0])) && Number(arr[0]) >= 0 && Number(arr[0]) < 6 ? Number(arr[0]) : fallback[0],
+        Number.isInteger(Number(arr[1])) && Number(arr[1]) >= 0 && Number(arr[1]) < 6 ? Number(arr[1]) : fallback[1]
+      ];
+    };
+    return {
+      a2: normSide(pr?.a2, DEFAULT_STATE.pairingsPair[i].a2),
+      a5: normSide(pr?.a5, DEFAULT_STATE.pairingsPair[i].a5)
+    };
+  });
+
+  const normMatrix = (raw, rows) => {
+    const src = Array.isArray(raw) ? raw : Object.values(raw || {});
+    return Array.from({ length: rows }, (_, r) => {
+      const rowSrc = src[r];
+      const rowArr = Array.isArray(rowSrc) ? rowSrc : Object.values(rowSrc || {});
+      return Array.from({ length: 18 }, (_, h) => {
+        const v = rowArr[h];
+        return (v === 'a2' || v === 'a5' || v === 'as') ? v : null;
+      });
+    });
+  };
+  out.resultsInd = normMatrix(data.resultsInd, 6);
+  out.resultsPair = normMatrix(data.resultsPair, 3);
+  return out;
+}
+
 let state = loadLocal();
 let unlocked = sessionStorage.getItem('aljamar_pin_ok') === '1';
 let currentMatchIdx = null;
-const isCloudEnabled = FIREBASE_BASE_URL && !FIREBASE_BASE_URL.includes('PEGA_AQUI');
+const baseUrl = FIREBASE_BASE_URL.replace(/\/+$/, '');
+const isCloudEnabled = Boolean(baseUrl);
 
 function loadLocal() {
   try {
-    const raw = localStorage.getItem('aljamar_zaudin_v4');
-    if (raw) return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+    const raw = localStorage.getItem('aljamar_zaudin_v5');
+    if (raw) return normalizeState(JSON.parse(raw));
   } catch (e) {}
-  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  return normalizeState(null);
 }
-function saveLocal() { try { localStorage.setItem('aljamar_zaudin_v4', JSON.stringify(state)); } catch (e) {} }
+function saveLocal() { try { localStorage.setItem('aljamar_zaudin_v5', JSON.stringify(state)); } catch (e) {} }
+function isEditingInput() {
+  const active = document.activeElement;
+  return Boolean(active && (active.tagName === 'INPUT' || active.tagName === 'SELECT'));
+}
 
 function requirePin() {
   if (unlocked) return true;
   const p = prompt('Introduce el PIN de acceso para editar:');
   if (p === ACCESS_PIN) {
-    unlocked = true;
-    sessionStorage.setItem('aljamar_pin_ok', '1');
-    updatePinUI();
-    toast('Edición desbloqueada');
-    return true;
+    unlocked = true; sessionStorage.setItem('aljamar_pin_ok', '1');
+    updatePinUI(); toast('Edición desbloqueada'); return true;
   }
   if (p !== null) toast('PIN incorrecto');
   return false;
 }
 function togglePin() {
   if (unlocked) {
-    unlocked = false;
-    sessionStorage.removeItem('aljamar_pin_ok');
-    updatePinUI();
-    toast('Modo lectura activado');
+    unlocked = false; sessionStorage.removeItem('aljamar_pin_ok');
+    updatePinUI(); toast('Modo lectura activado');
   } else requirePin();
 }
 function updatePinUI() {
@@ -286,37 +345,47 @@ function updatePinUI() {
   document.getElementById('pin-btn').textContent = unlocked ? 'Bloquear' : 'Desbloquear';
 }
 
-// Escritura atómica en Firebase por ruta exacta
 function cloudPatch(path, value) {
   saveLocal();
   if (!isCloudEnabled) return;
-  const url = `${FIREBASE_BASE_URL}/torneo/${path}.json`;
-  fetch(url, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(value) })
-    .then(() => { document.getElementById('sync-label').textContent = 'Zaudín Golf • Guardado ' + new Date().toLocaleTimeString(); })
-    .catch(() => toast('Sin cobertura: guardado en el móvil'));
+  const cleanPath = path ? `/${path.replace(/^\/+/, '')}` : '';
+  fetch(`${baseUrl}/torneo${cleanPath}.json`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(value)
+  })
+    .then((r) => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      document.getElementById('sync-label').textContent = 'Zaudín Golf • Guardado ' + new Date().toLocaleTimeString();
+    })
+    .catch(() => toast('Sin cobertura o permiso: guardado en el móvil'));
 }
+
 function cloudPull(showMsg = false) {
-  if (!isCloudEnabled) { if (showMsg) toast('Modo local (sin Firebase configurado)'); return; }
-  fetch(`${FIREBASE_BASE_URL}/torneo.json`)
-    .then(r => r.json())
-    .then(data => {
-      if (!data) { if (unlocked) cloudPatch('', state); return; }
-      state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), data);
-      // Firebase puede devolver arrays con huecos como objetos
-      ['resultsInd','resultsPair'].forEach(k => {
-        const len = k === 'resultsInd' ? 6 : 3;
-        state[k] = Array.from({length: len}, (_, i) => {
-          const row = data[k] && data[k][i];
-          return Array.from({length: 18}, (_, h) => (row && row[h]) ? row[h] : null);
-        });
-      });
+  if (!isCloudEnabled) { if (showMsg) toast('Modo local'); return; }
+  fetch(`${baseUrl}/torneo.json`)
+    .then((r) => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then((data) => {
+      if (!data) {
+        if (unlocked) cloudPatch('', normalizeState(state));
+        return;
+      }
+      state = normalizeState(data);
       saveLocal();
       renderAll();
-      if (currentMatchIdx !== null) renderModalContent();
+      if (!isEditingInput() && document.getElementById('tab-equipos').classList.contains('active')) {
+        renderTeamsEditor();
+      }
+      if (currentMatchIdx !== null && !isEditingInput()) {
+        renderModalContent();
+      }
       document.getElementById('sync-label').textContent = 'Zaudín Golf • Actualizado ' + new Date().toLocaleTimeString();
       if (showMsg) toast('Marcador actualizado');
     })
-    .catch(() => { if (showMsg) toast('No se pudo conectar a Firebase'); });
+    .catch(() => { if (showMsg) toast('Error de conexión con Firebase'); });
 }
 
 function calcPH(hi) { const t = TEES[state.tee]; return Math.round(((Number(hi)||0)*(t.sr/113)+(t.cr-t.par))*(state.allowance/100)); }
@@ -325,11 +394,14 @@ function dotsHtml(c) { return c > 0 ? '•'.repeat(c) : ''; }
 
 function getMatchInfo(idx) {
   if (state.format === 'ind') {
-    const pr = state.pairingsInd[idx], p2 = state.teamA2[pr.a2]||state.teamA2[0], p5 = state.teamA5[pr.a5]||state.teamA5[0];
+    const pr = state.pairingsInd[idx] || DEFAULT_STATE.pairingsInd[idx];
+    const p2 = state.teamA2[pr.a2] || state.teamA2[0];
+    const p5 = state.teamA5[pr.a5] || state.teamA5[0];
     return { n2: p2.name, n5: p5.name, ph2: calcPH(p2.hi), ph5: calcPH(p5.hi) };
   }
-  const pr = state.pairingsPair[idx];
-  const p2a = state.teamA2[pr.a2[0]], p2b = state.teamA2[pr.a2[1]], p5a = state.teamA5[pr.a5[0]], p5b = state.teamA5[pr.a5[1]];
+  const pr = state.pairingsPair[idx] || DEFAULT_STATE.pairingsPair[idx];
+  const p2a = state.teamA2[pr.a2[0]] || state.teamA2[0], p2b = state.teamA2[pr.a2[1]] || state.teamA2[1];
+  const p5a = state.teamA5[pr.a5[0]] || state.teamA5[0], p5b = state.teamA5[pr.a5[1]] || state.teamA5[1];
   return { n2: `${p2a.name} / ${p2b.name}`, n5: `${p5a.name} / ${p5b.name}`, ph2: Math.round((calcPH(p2a.hi)+calcPH(p2b.hi))/2), ph5: Math.round((calcPH(p5a.hi)+calcPH(p5b.hi))/2) };
 }
 function calcMatchStatus(arr) {
@@ -352,7 +424,7 @@ function showTab(tab, btn) {
   if (tab==='campo') renderCourseTable();
   if (tab==='equipos') renderTeamsEditor();
 }
-function setFormat(fmt) { if(!requirePin()) return; state.format=fmt; cloudPatch('format', fmt); renderAll(); }
+function setFormat(fmt) { if(!requirePin()) return; state.format=fmt; cloudPatch('format', fmt); renderAll(); if(document.getElementById('tab-equipos').classList.contains('active')) renderPairingsEditor(); }
 function setAllowance(pct) { if(!requirePin()) return; state.allowance=pct; cloudPatch('allowance', pct); renderAll(); }
 function setTee(tee) { if(!requirePin()) return; state.tee=tee; cloudPatch('tee', tee); renderAll(); renderTeamsEditor(); }
 
@@ -451,7 +523,7 @@ function renderTeamsEditor() {
     const el = document.getElementById('edit-'+team); el.innerHTML='';
     arr.forEach((p,i) => {
       const row = document.createElement('div'); row.className='player-edit';
-      row.innerHTML = `<input type="text" value="${p.name}" onchange="updatePlayer('${team}',${i},'name',this.value)"><input type="number" step="0.1" value="${p.hi}" onchange="updatePlayer('${team}',${i},'hi',this.value)">`;
+      row.innerHTML = `<input type="text" value="${p.name.replace(/"/g,'&quot;')}" onchange="updatePlayer('${team}',${i},'name',this.value)"><input type="number" step="0.1" value="${p.hi}" onchange="updatePlayer('${team}',${i},'hi',this.value)">`;
       el.appendChild(row);
     });
   });
@@ -460,9 +532,13 @@ function renderTeamsEditor() {
 function updatePlayer(team, i, field, val) {
   if (!requirePin()) { renderTeamsEditor(); return; }
   const k = team==='a2' ? 'teamA2' : 'teamA5';
-  state[k][i][field] = field==='hi' ? parseFloat(val)||0 : val;
-  cloudPatch(`${k}/${i}/${field}`, state[k][i][field]);
-  renderAll(); renderPairingsEditor();
+  const cleanVal = field==='hi'
+    ? (Number.isFinite(parseFloat(String(val).replace(',','.'))) ? parseFloat(String(val).replace(',','.')) : state[k][i].hi)
+    : (String(val).trim() || DEFAULT_STATE[k][i].name);
+  state[k][i][field] = cleanVal;
+  cloudPatch(`${k}/${i}/${field}`, cleanVal);
+  renderAll();
+  if (!isEditingInput()) renderPairingsEditor();
 }
 function renderCourseTable() {
   let html='<tr><th>Hoyo</th><th>Par</th><th>Hdcp</th><th>Metros</th></tr>';
@@ -491,7 +567,7 @@ function toast(msg) { const t=document.getElementById('toast'); t.textContent=ms
 
 renderAll();
 cloudPull(false);
-if (isCloudEnabled) setInterval(() => cloudPull(false), 10000);
+if (isCloudEnabled) setInterval(() => { if (!isEditingInput()) cloudPull(false); }, 10000);
 </script>
 </body>
 </html>
