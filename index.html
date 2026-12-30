@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="light">
+<title>Aljamar II vs Aljamar V • Club Zaudín Golf</title>
+<style>
+  :root {
+    --navy: #0f2544; --burgundy: #6e1423; --gold: #c9a24b; --gold-soft: #f5ebd1;
+    --bg: #f4f6f8; --card: #ffffff; --text: #1a202c; --muted: #64748b; --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg) !important; color: var(--text) !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.4;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, #161d2e 50%, var(--burgundy) 100%);
+    color: #fff; padding: 14px 16px 12px; position: sticky; top: 0; z-index: 40;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  }
+  .header-top { display: flex; align-items: center; gap: 10px; max-width: 680px; margin: 0 auto; }
+  .crest { width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; border: 2px solid var(--gold); background: #0d1522; overflow: hidden; }
+  .crest svg { width: 100%; height: 100%; display: block; }
+  .header-title { flex: 1; min-width: 0; }
+  .header-title h1 { margin: 0; font-size: 15.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-title p { margin: 2px 0 0; font-size: 11px; color: var(--gold-soft); }
+  .btn-sync {
+    background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .nav { display: flex; gap: 6px; max-width: 680px; margin: 10px auto 0; }
+  .nav button {
+    flex: 1; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.1);
+    color: #fff; padding: 8px 6px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .nav button.active { background: #fff; color: var(--navy); border-color: #fff; }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 90px; }
+  .section { display: none; } .section.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; text-align: center; gap: 8px; }
+  .team-box { padding: 10px 6px; border-radius: 10px; }
+  .team-box.a2 { background: #eef3fa; border: 1px solid #cbd5e1; color: var(--navy); }
+  .team-box.a5 { background: #faeff1; border: 1px solid #e5c6cc; color: var(--burgundy); }
+  .team-name { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+  .team-pts { font-size: 34px; font-weight: 900; line-height: 1.05; margin-top: 2px; }
+  .progress-wrap { margin-top: 12px; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: flex; }
+  .prog-a2 { background: var(--navy); height: 100%; transition: width 0.25s; }
+  .prog-a5 { background: var(--burgundy); height: 100%; margin-left: auto; transition: width 0.25s; }
+  .progress-note { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; font-weight: 600; }
+  .controls-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .seg { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 8px; gap: 2px; }
+  .seg button { border: none; background: transparent; color: #334155; font-size: 11.5px; font-weight: 700; padding: 5px 8px; border-radius: 6px; cursor: pointer; }
+  .seg button.active { background: #fff; color: var(--navy); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .btn-wa { width: 100%; background: #15803d; color: #fff; border: none; padding: 11px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  .btn-primary { background: var(--navy); color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-outline { background: #fff; color: var(--navy); border: 1px solid #cbd5e1; padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .match-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
+  .match-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .match-num { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .status-badge { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+  .status-badge.a2 { background: #dbeafe; color: var(--navy); } .status-badge.a5 { background: #fee2e2; color: var(--burgundy); }
+  .match-players { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .mp-name { font-size: 13.5px; font-weight: 700; } .mp-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .mp-right { text-align: right; }
+  .match-meta { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+  .pin-bar { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; padding: 8px 10px; border-radius: 10px; margin-bottom: 10px; background: #fff8e1; border: 1px solid #f2d57e; color: #7c5800; }
+  .pin-bar.unlocked { background: #dcfce7; border-color: #86efac; color: #166534; }
+  .pairing-row { display: grid; grid-template-columns: 36px 1fr 20px 1fr; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 12px; }
+  .pairing-row select, .pair-select, .player-edit input {
+    width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px; font-size: 12.5px; background: #fff; color: var(--text);
+  }
+  .pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .player-edit { display: grid; grid-template-columns: 1fr 78px; gap: 6px; margin-bottom: 6px; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.58); z-index: 60; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; width: 100%; max-width: 680px; max-height: 92vh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column; overflow: hidden; }
+  .modal-head { padding: 12px 14px; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: space-between; }
+  .modal-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+  .modal-close { background: rgba(255,255,255,0.18); border: none; color: #fff; width: 30px; height: 30px; border-radius: 8px; font-size: 18px; cursor: pointer; }
+  .modal-body { padding: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .hole-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; background: #fafbfc; }
+  .hole-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; font-weight: 800; }
+  .dot-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; padding: 4px 6px; background: #fff; border-radius: 6px; border: 1px solid var(--border); }
+  .dots { font-weight: 900; letter-spacing: 2px; font-size: 14px; line-height: 1; }
+  .dots.a2 { color: var(--navy); } .dots.a5 { color: var(--burgundy); }
+  .hole-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .hole-btns button { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 9px 4px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .hole-btns button.win-a2 { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .hole-btns button.win-as { background: #475569; color: #fff; border-color: #475569; }
+  .hole-btns button.win-a5 { background: var(--burgundy); color: #fff; border-color: var(--burgundy); }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 420px; }
+  th, td { padding: 6px 5px; border-bottom: 1px solid var(--border); text-align: center; }
+  th { background: #f1f5f9; color: var(--navy); font-weight: 800; font-size: 11px; }
+  tr.subtotal td { background: #eef3fa; font-weight: 800; color: var(--navy); }
+  tr.total td { background: var(--navy); color: #fff; font-weight: 800; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 90; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <div class="crest">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f3d98b"/><stop offset="100%" stop-color="#b88d32"/></linearGradient></defs>
+        <path d="M50 8 L86 22 L86 52 C86 74 68 88 50 94 C32 88 14 74 14 52 L14 22 Z" fill="url(#g)"/>
+        <path d="M50 13 L50 89 C35 83 19 71 19 52 L19 25 Z" fill="#0f2544"/>
+        <path d="M50 13 L81 25 L81 52 C81 71 65 83 50 89 Z" fill="#6e1423"/>
+        <line x1="50" y1="13" x2="50" y2="89" stroke="url(#g)" stroke-width="2"/>
+        <text x="34" y="54" text-anchor="middle" fill="#f5ebd1" font-family="Georgia,serif" font-weight="bold" font-size="22">II</text>
+        <text x="66" y="54" text-anchor="middle" fill="#f5ebd1" font-family="Georgia,serif" font-weight="bold" font-size="22">V</text>
+        <rect x="36" y="64" width="28" height="14" rx="3" fill="url(#g)"/>
+        <text x="50" y="74.5" text-anchor="middle" fill="#0f2544" font-family="sans-serif" font-weight="900" font-size="9">VS</text>
+      </svg>
+    </div>
+    <div class="header-title">
+      <h1>ALJAMAR II vs ALJAMAR V</h1>
+      <p id="sync-label">Club Zaudín Golf • Par 71 • En vivo</p>
+    </div>
+    <button class="btn-sync" onclick="cloudPull(true)">↻</button>
+  </div>
+  <nav class="nav">
+    <button class="active" onclick="showTab('marcador', this)">🏆 Marcador</button>
+    <button onclick="showTab('equipos', this)">👥 Equipos</button>
+    <button onclick="showTab('campo', this)">⛳ Campo</button>
+  </nav>
+</header>
+
+<main class="container">
+  <div id="pin-bar" class="pin-bar">
+    <span id="pin-status">🔒 Modo lectura (introduce el PIN para editar)</span>
+    <button class="btn-primary" id="pin-btn" onclick="togglePin()">Desbloquear</button>
+  </div>
+
+  <section id="tab-marcador" class="section active">
+    <div class="card">
+      <div class="scoreboard">
+        <div class="team-box a2"><div class="team-name">Aljamar II</div><div class="team-pts" id="pts-a2">0</div></div>
+        <div style="font-size:11px;font-weight:800;color:var(--muted);"><div>RYDER</div><div style="font-size:15px;color:var(--text);" id="total-pts-label">/ 6</div></div>
+        <div class="team-box a5"><div class="team-name">Aljamar V</div><div class="team-pts" id="pts-a5">0</div></div>
+      </div>
+      <div class="progress-wrap"><div class="prog-a2" id="prog-a2"></div><div class="prog-a5" id="prog-a5"></div></div>
+      <div class="progress-note"><span id="win-target">Para ganar: 3,5 pts</span><span id="tee-summary"></span></div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="seg">
+        <button id="fmt-ind" class="active" onclick="setFormat('ind')">6 Individuales</button>
+        <button id="fmt-pair" onclick="setFormat('pair')">3 Parejas</button>
+      </div>
+      <div class="seg">
+        <button id="pct-100" class="active" onclick="setAllowance(100)">100%</button>
+        <button id="pct-95" onclick="setAllowance(95)">95%</button>
+        <button id="pct-85" onclick="setAllowance(85)">85%</button>
+      </div>
+    </div>
+
+    <div id="matches-list"></div>
+    <button class="btn-wa" onclick="copyWhatsApp()">📲 Copiar resumen para WhatsApp</button>
+  </section>
+
+  <section id="tab-equipos" class="section">
+    <div class="card">
+      <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:8px;">Barras de salida (Hombres - 18 hoyos WHS)</div>
+      <div class="seg" style="width:100%;display:grid;grid-template-columns:repeat(4,1fr);">
+        <button id="tee-blancas" onclick="setTee('blancas')">Blancas</button>
+        <button id="tee-amarillas" class="active" onclick="setTee('amarillas')">Amarillas</button>
+        <button id="tee-azules" onclick="setTee('azules')">Azules</button>
+        <button id="tee-rojas" onclick="setTee('rojas')">Rojas</button>
+      </div>
+      <div id="tee-cr-sr" style="font-size:11.5px;color:var(--muted);margin-top:8px;font-weight:600;"></div>
+    </div>
+
+    <div class="card"><div style="font-size:13.5px;font-weight:800;color:var(--navy);margin-bottom:8px;">Aljamar II (Nombre / Hándicap exacto)</div><div id="edit-a2"></div></div>
+    <div class="card"><div style="font-size:13.5px;font-weight:800;color:var(--burgundy);margin-bottom:8px;">Aljamar V (Nombre / Hándicap exacto)</div><div id="edit-a5"></div></div>
+    <div class="card"><div style="font-size:13.5px;font-weight:800;color:var(--navy);margin-bottom:8px;">Emparejamientos de las partidas</div><div id="pairings-editor"></div></div>
+    <button class="btn-outline" style="width:100%;color:#b91c1c;border-color:#fca5a5;" onclick="resetScores()">Reiniciar todos los resultados</button>
+  </section>
+
+  <section id="tab-campo" class="section">
+    <div class="card">
+      <div style="font-size:14px;font-weight:800;color:var(--navy);margin-bottom:4px;">Club Zaudín Golf — Tarjeta Oficial</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Par 71 • IDA 2.954 m • VUELTA 2.902 m • TOTAL 5.856 m</div>
+      <div class="table-wrap"><table id="course-table"></table></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-bg" id="match-modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modal-title">Partido</h2><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="modal-body">
+      <div id="modal-summary" style="margin-bottom:8px;"></div>
+      <div id="modal-pair-edit" style="margin-bottom:10px;padding:8px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;"></div>
+      <button class="btn-outline" style="width:100%;margin-bottom:10px;" onclick="toggleHoleCard()">📋 Ver tarjeta de puntitos (18 hoyos)</button>
+      <div id="modal-dotcard" class="table-wrap" style="display:none;margin-bottom:10px;"></div>
+      <div id="holes-container"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// === CONFIGURACIÓN DEL TORNEO ===
+const ACCESS_PIN = "1234";
+// Pega aquí tu URL de Firebase Realtime Database (sin barra final), ej:
+// const FIREBASE_BASE_URL = "https://aljamar-zaudin-default-rtdb.europe-west1.firebasedatabase.app";
+const FIREBASE_BASE_URL = "https://aljamar2vs5-default-rtdb.europe-west1.firebasedatabase.app";
+
+const HOLES = [
+  {n:1,par:4,si:16,m:317},{n:2,par:4,si:6,m:345},{n:3,par:3,si:2,m:156},
+  {n:4,par:5,si:14,m:469},{n:5,par:4,si:4,m:341},{n:6,par:4,si:10,m:356},
+  {n:7,par:4,si:12,m:352},{n:8,par:5,si:18,m:453},{n:9,par:3,si:8,m:165},
+  {n:10,par:4,si:5,m:360},{n:11,par:3,si:7,m:166},{n:12,par:5,si:15,m:450},
+  {n:13,par:4,si:9,m:346},{n:14,par:4,si:11,m:339},{n:15,par:4,si:13,m:343},
+  {n:16,par:3,si:17,m:152},{n:17,par:4,si:1,m:373},{n:18,par:4,si:3,m:373}
+];
+const TEES = {
+  blancas:   { label: 'Blancas',   cr: 73.8, sr: 135, par: 71 },
+  amarillas: { label: 'Amarillas', cr: 70.5, sr: 133, par: 71 },
+  azules:    { label: 'Azules',    cr: 68.0, sr: 128, par: 71 },
+  rojas:     { label: 'Rojas',     cr: 65.8, sr: 120, par: 71 }
+};
+const DEFAULT_STATE = {
+  format: 'ind', tee: 'amarillas', allowance: 100,
+  teamA2: [
+    { name: 'Manuel Galván', hi: 23.7 }, { name: 'Jose María Fernández', hi: 23.5 },
+    { name: 'Rubens Giovanetti', hi: 21.7 }, { name: 'Rafa Rojano', hi: 26.4 },
+    { name: 'Javier Feliú', hi: 22.2 }, { name: 'Javier Alameda', hi: 14.9 }
+  ],
+  teamA5: [
+    { name: 'Alfonso López', hi: 18.1 }, { name: 'Santiago García', hi: 18.1 },
+    { name: 'Antonio González', hi: 18.2 }, { name: 'José Luis Romero', hi: 21.2 },
+    { name: 'José Luis Salcedo', hi: 25.2 }, { name: 'Félix Ramirez', hi: 16.5 }
+  ],
+  pairingsInd: [{a2:0,a5:0},{a2:1,a5:1},{a2:2,a5:2},{a2:3,a5:3},{a2:4,a5:4},{a2:5,a5:5}],
+  pairingsPair: [{a2:[0,1],a5:[0,1]},{a2:[2,3],a5:[2,3]},{a2:[4,5],a5:[4,5]}],
+  resultsInd: Array.from({length:6}, () => Array(18).fill(null)),
+  resultsPair: Array.from({length:3}, () => Array(18).fill(null))
+};
+
+let state = loadLocal();
+let unlocked = sessionStorage.getItem('aljamar_pin_ok') === '1';
+let currentMatchIdx = null;
+const isCloudEnabled = FIREBASE_BASE_URL && !FIREBASE_BASE_URL.includes('PEGA_AQUI');
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem('aljamar_zaudin_v4');
+    if (raw) return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+function saveLocal() { try { localStorage.setItem('aljamar_zaudin_v4', JSON.stringify(state)); } catch (e) {} }
+
+function requirePin() {
+  if (unlocked) return true;
+  const p = prompt('Introduce el PIN de acceso para editar:');
+  if (p === ACCESS_PIN) {
+    unlocked = true;
+    sessionStorage.setItem('aljamar_pin_ok', '1');
+    updatePinUI();
+    toast('Edición desbloqueada');
+    return true;
+  }
+  if (p !== null) toast('PIN incorrecto');
+  return false;
+}
+function togglePin() {
+  if (unlocked) {
+    unlocked = false;
+    sessionStorage.removeItem('aljamar_pin_ok');
+    updatePinUI();
+    toast('Modo lectura activado');
+  } else requirePin();
+}
+function updatePinUI() {
+  const bar = document.getElementById('pin-bar');
+  bar.classList.toggle('unlocked', unlocked);
+  document.getElementById('pin-status').textContent = unlocked ? '🔓 Modo edición activo (PIN ok)' : '🔒 Modo lectura (introduce el PIN para editar)';
+  document.getElementById('pin-btn').textContent = unlocked ? 'Bloquear' : 'Desbloquear';
+}
+
+// Escritura atómica en Firebase por ruta exacta
+function cloudPatch(path, value) {
+  saveLocal();
+  if (!isCloudEnabled) return;
+  const url = `${FIREBASE_BASE_URL}/torneo/${path}.json`;
+  fetch(url, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(value) })
+    .then(() => { document.getElementById('sync-label').textContent = 'Zaudín Golf • Guardado ' + new Date().toLocaleTimeString(); })
+    .catch(() => toast('Sin cobertura: guardado en el móvil'));
+}
+function cloudPull(showMsg = false) {
+  if (!isCloudEnabled) { if (showMsg) toast('Modo local (sin Firebase configurado)'); return; }
+  fetch(`${FIREBASE_BASE_URL}/torneo.json`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data) { if (unlocked) cloudPatch('', state); return; }
+      state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), data);
+      // Firebase puede devolver arrays con huecos como objetos
+      ['resultsInd','resultsPair'].forEach(k => {
+        const len = k === 'resultsInd' ? 6 : 3;
+        state[k] = Array.from({length: len}, (_, i) => {
+          const row = data[k] && data[k][i];
+          return Array.from({length: 18}, (_, h) => (row && row[h]) ? row[h] : null);
+        });
+      });
+      saveLocal();
+      renderAll();
+      if (currentMatchIdx !== null) renderModalContent();
+      document.getElementById('sync-label').textContent = 'Zaudín Golf • Actualizado ' + new Date().toLocaleTimeString();
+      if (showMsg) toast('Marcador actualizado');
+    })
+    .catch(() => { if (showMsg) toast('No se pudo conectar a Firebase'); });
+}
+
+function calcPH(hi) { const t = TEES[state.tee]; return Math.round(((Number(hi)||0)*(t.sr/113)+(t.cr-t.par))*(state.allowance/100)); }
+function strokesOnHole(ph, si) { return ph <= 0 ? 0 : Math.floor(ph/18) + (si <= (ph%18) ? 1 : 0); }
+function dotsHtml(c) { return c > 0 ? '•'.repeat(c) : ''; }
+
+function getMatchInfo(idx) {
+  if (state.format === 'ind') {
+    const pr = state.pairingsInd[idx], p2 = state.teamA2[pr.a2]||state.teamA2[0], p5 = state.teamA5[pr.a5]||state.teamA5[0];
+    return { n2: p2.name, n5: p5.name, ph2: calcPH(p2.hi), ph5: calcPH(p5.hi) };
+  }
+  const pr = state.pairingsPair[idx];
+  const p2a = state.teamA2[pr.a2[0]], p2b = state.teamA2[pr.a2[1]], p5a = state.teamA5[pr.a5[0]], p5b = state.teamA5[pr.a5[1]];
+  return { n2: `${p2a.name} / ${p2b.name}`, n5: `${p5a.name} / ${p5b.name}`, ph2: Math.round((calcPH(p2a.hi)+calcPH(p2b.hi))/2), ph5: Math.round((calcPH(p5a.hi)+calcPH(p5b.hi))/2) };
+}
+function calcMatchStatus(arr) {
+  let diff = 0, played = 0;
+  for (let i=0;i<18;i++) { if (arr[i]==='a2'){diff++;played++;} else if (arr[i]==='a5'){diff--;played++;} else if (arr[i]==='as') played++; }
+  const rem = 18 - played;
+  let text = 'Sin empezar', winner = null;
+  if (played > 0) {
+    if (Math.abs(diff) > rem) { winner = diff>0?'a2':'a5'; text = `${Math.abs(diff)} & ${rem}`; }
+    else if (rem === 0) { winner = diff===0?'as':(diff>0?'a2':'a5'); text = diff===0?'Empate (AS)':`${Math.abs(diff)} UP (Final)`; }
+    else text = diff===0?`AS (H${played})`:(diff>0?`II +${diff} (H${played})`:`V +${Math.abs(diff)} (H${played})`);
+  }
+  return { diff, played, rem, text, winner };
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active'); btn.classList.add('active');
+  if (tab==='campo') renderCourseTable();
+  if (tab==='equipos') renderTeamsEditor();
+}
+function setFormat(fmt) { if(!requirePin()) return; state.format=fmt; cloudPatch('format', fmt); renderAll(); }
+function setAllowance(pct) { if(!requirePin()) return; state.allowance=pct; cloudPatch('allowance', pct); renderAll(); }
+function setTee(tee) { if(!requirePin()) return; state.tee=tee; cloudPatch('tee', tee); renderAll(); renderTeamsEditor(); }
+
+function renderAll() {
+  updatePinUI();
+  document.getElementById('fmt-ind').classList.toggle('active', state.format==='ind');
+  document.getElementById('fmt-pair').classList.toggle('active', state.format==='pair');
+  [100,95,85].forEach(p => document.getElementById('pct-'+p).classList.toggle('active', state.allowance===p));
+  Object.keys(TEES).forEach(k => { const el=document.getElementById('tee-'+k); if(el) el.classList.toggle('active', state.tee===k); });
+  const t = TEES[state.tee];
+  document.getElementById('tee-summary').textContent = `${t.label} (CR ${t.cr.toFixed(1).replace('.',',')} / SR ${t.sr}) • ${state.allowance}%`;
+  const matches = state.format==='ind' ? state.resultsInd : state.resultsPair;
+  let ptsA2=0, ptsA5=0, totalPts=matches.length;
+  const listEl = document.getElementById('matches-list'); listEl.innerHTML='';
+  matches.forEach((arr, idx) => {
+    const st = calcMatchStatus(arr), info = getMatchInfo(idx);
+    if (st.winner==='a2') ptsA2+=1; else if (st.winner==='a5') ptsA5+=1;
+    else if (st.winner==='as') { ptsA2+=0.5; ptsA5+=0.5; }
+    else if (st.played>0) { if(st.diff>0) ptsA2+=1; else if(st.diff<0) ptsA5+=1; else { ptsA2+=0.5; ptsA5+=0.5; } }
+    const card = document.createElement('div'); card.className='match-card'; card.onclick=()=>openMatchModal(idx);
+    card.innerHTML = `<div class="match-top"><span class="match-num">Partido ${idx+1}</span><span class="status-badge ${st.diff>0?'a2':st.diff<0?'a5':''}">${st.text}</span></div>
+      <div class="match-players"><div><div class="mp-name">${info.n2}</div><div class="mp-sub">Hdcp juego: ${info.ph2}</div></div>
+      <div style="font-size:11px;font-weight:800;color:var(--muted);">VS</div>
+      <div class="mp-right"><div class="mp-name">${info.n5}</div><div class="mp-sub">Hdcp juego: ${info.ph5}</div></div></div>
+      <div class="match-meta"><span>Hoyos jugados: ${st.played}/18</span><span style="color:var(--navy);font-weight:700;">Ver / Puntuar ›</span></div>`;
+    listEl.appendChild(card);
+  });
+  document.getElementById('pts-a2').textContent = ptsA2.toString().replace('.',',');
+  document.getElementById('pts-a5').textContent = ptsA5.toString().replace('.',',');
+  document.getElementById('total-pts-label').textContent = `/ ${totalPts}`;
+  document.getElementById('win-target').textContent = `Para ganar: ${(totalPts/2+0.5).toString().replace('.',',')} pts`;
+  document.getElementById('prog-a2').style.width = `${(ptsA2/totalPts)*100}%`;
+  document.getElementById('prog-a5').style.width = `${(ptsA5/totalPts)*100}%`;
+}
+
+function optionsHtml(arr, sel) { return arr.map((p,i)=>`<option value="${i}" ${i===sel?'selected':''}>${p.name} (${p.hi.toString().replace('.',',')})</option>`).join(''); }
+function renderPairingsEditor() {
+  const el=document.getElementById('pairings-editor'); if(!el) return;
+  let html='';
+  if (state.format==='ind') {
+    state.pairingsInd.forEach((pr,idx)=> html+=`<div class="pairing-row"><b>P${idx+1}</b><select onchange="updatePairingInd(${idx},'a2',this.value)">${optionsHtml(state.teamA2,pr.a2)}</select><span style="text-align:center;font-weight:800;color:var(--muted);">vs</span><select onchange="updatePairingInd(${idx},'a5',this.value)">${optionsHtml(state.teamA5,pr.a5)}</select></div>`);
+  } else {
+    state.pairingsPair.forEach((pr,idx)=> html+=`<div style="margin-bottom:8px;padding:8px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);"><div style="font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:4px;">Partido ${idx+1}</div><div class="pair-grid" style="margin-bottom:4px;"><select class="pair-select" onchange="updatePairingPair(${idx},'a2',0,this.value)">${optionsHtml(state.teamA2,pr.a2[0])}</select><select class="pair-select" onchange="updatePairingPair(${idx},'a2',1,this.value)">${optionsHtml(state.teamA2,pr.a2[1])}</select></div><div class="pair-grid"><select class="pair-select" onchange="updatePairingPair(${idx},'a5',0,this.value)">${optionsHtml(state.teamA5,pr.a5[0])}</select><select class="pair-select" onchange="updatePairingPair(${idx},'a5',1,this.value)">${optionsHtml(state.teamA5,pr.a5[1])}</select></div></div>`);
+  }
+  el.innerHTML=html;
+}
+function updatePairingInd(idx, side, val) { if(!requirePin()){renderPairingsEditor();return;} state.pairingsInd[idx][side]=Number(val); cloudPatch(`pairingsInd/${idx}/${side}`, Number(val)); renderAll(); if(currentMatchIdx===idx) renderModalContent(); }
+function updatePairingPair(idx, side, slot, val) { if(!requirePin()){renderPairingsEditor();return;} state.pairingsPair[idx][side][slot]=Number(val); cloudPatch(`pairingsPair/${idx}/${side}/${slot}`, Number(val)); renderAll(); if(currentMatchIdx===idx) renderModalContent(); }
+
+function openMatchModal(idx) { currentMatchIdx=idx; document.getElementById('modal-dotcard').style.display='none'; renderModalContent(); document.getElementById('match-modal').classList.add('open'); }
+function closeModal() { document.getElementById('match-modal').classList.remove('open'); currentMatchIdx=null; renderAll(); }
+function toggleHoleCard() { const el=document.getElementById('modal-dotcard'); el.style.display=el.style.display==='none'?'block':'none'; }
+
+function renderModalContent() {
+  const idx=currentMatchIdx; if(idx===null) return;
+  const arr = state.format==='ind' ? state.resultsInd[idx] : state.resultsPair[idx];
+  const st = calcMatchStatus(arr), info = getMatchInfo(idx);
+  document.getElementById('modal-title').textContent = `Partido ${idx+1} • ${st.text}`;
+  document.getElementById('modal-summary').innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;padding:8px;background:#f1f5f9;border-radius:8px;"><span style="color:var(--navy);">${info.n2} (${info.ph2})</span><span style="color:var(--burgundy);">${info.n5} (${info.ph5})</span></div>`;
+  const pe = document.getElementById('modal-pair-edit');
+  if (state.format==='ind') {
+    const pr = state.pairingsInd[idx];
+    pe.innerHTML = `<div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;">Enfrentamiento</div><div class="pair-grid"><select class="pair-select" onchange="updatePairingInd(${idx},'a2',this.value)">${optionsHtml(state.teamA2,pr.a2)}</select><select class="pair-select" onchange="updatePairingInd(${idx},'a5',this.value)">${optionsHtml(state.teamA5,pr.a5)}</select></div>`;
+  } else {
+    const pr = state.pairingsPair[idx];
+    pe.innerHTML = `<div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px;">Parejas</div><div class="pair-grid" style="margin-bottom:4px;"><select class="pair-select" onchange="updatePairingPair(${idx},'a2',0,this.value)">${optionsHtml(state.teamA2,pr.a2[0])}</select><select class="pair-select" onchange="updatePairingPair(${idx},'a2',1,this.value)">${optionsHtml(state.teamA2,pr.a2[1])}</select></div><div class="pair-grid"><select class="pair-select" onchange="updatePairingPair(${idx},'a5',0,this.value)">${optionsHtml(state.teamA5,pr.a5[0])}</select><select class="pair-select" onchange="updatePairingPair(${idx},'a5',1,this.value)">${optionsHtml(state.teamA5,pr.a5[1])}</select></div>`;
+  }
+  let dt='<table><tr><th>Hoyo</th><th>Par</th><th>SI</th><th>II (•)</th><th>V (•)</th></tr>';
+  HOLES.forEach(h=> dt+=`<tr><td><b>${h.n}</b></td><td>${h.par}</td><td>${h.si}</td><td class="dots a2">${dotsHtml(strokesOnHole(info.ph2,h.si))||'-'}</td><td class="dots a5">${dotsHtml(strokesOnHole(info.ph5,h.si))||'-'}</td></tr>`);
+  document.getElementById('modal-dotcard').innerHTML = dt+'</table>';
+  const hc=document.getElementById('holes-container'); hc.innerHTML='';
+  HOLES.forEach((h,hi)=>{
+    const s2=strokesOnHole(info.ph2,h.si), s5=strokesOnHole(info.ph5,h.si), val=arr[hi];
+    const div=document.createElement('div'); div.className='hole-card';
+    div.innerHTML = `<div class="hole-top"><span>Hoyo ${h.n}</span><span style="color:var(--muted);font-weight:600;">Par ${h.par} • Hdcp ${h.si} • ${h.m} m</span></div>
+      <div class="dot-row"><span><b>II</b> ${s2?`<span class="dots a2">${dotsHtml(s2)}</span>`:'<span style="color:#cbd5e1;">(0)</span>'}</span><span>${s5?`<span class="dots a5">${dotsHtml(s5)}</span>`:'<span style="color:#cbd5e1;">(0)</span>'} <b>V</b></span></div>
+      <div class="hole-btns"><button class="${val==='a2'?'win-a2':''}" onclick="setHoleResult(${hi},'a2')">Aljamar II</button><button class="${val==='as'?'win-as':''}" onclick="setHoleResult(${hi},'as')">Empate</button><button class="${val==='a5'?'win-a5':''}" onclick="setHoleResult(${hi},'a5')">Aljamar V</button></div>`;
+    hc.appendChild(div);
+  });
+}
+
+function setHoleResult(hi, res) {
+  if (!requirePin()) return;
+  const key = state.format==='ind' ? 'resultsInd' : 'resultsPair';
+  const newVal = state[key][currentMatchIdx][hi] === res ? null : res;
+  state[key][currentMatchIdx][hi] = newVal;
+  cloudPatch(`${key}/${currentMatchIdx}/${hi}`, newVal);
+  renderModalContent();
+}
+
+function renderTeamsEditor() {
+  const t = TEES[state.tee];
+  document.getElementById('tee-cr-sr').textContent = `Salidas ${t.label}: CR ${t.cr.toFixed(1).replace('.',',')} / SR ${t.sr} / Par ${t.par} (RFEG 08/11/2024)`;
+  ['a2','a5'].forEach(team => {
+    const arr = team==='a2' ? state.teamA2 : state.teamA5;
+    const el = document.getElementById('edit-'+team); el.innerHTML='';
+    arr.forEach((p,i) => {
+      const row = document.createElement('div'); row.className='player-edit';
+      row.innerHTML = `<input type="text" value="${p.name}" onchange="updatePlayer('${team}',${i},'name',this.value)"><input type="number" step="0.1" value="${p.hi}" onchange="updatePlayer('${team}',${i},'hi',this.value)">`;
+      el.appendChild(row);
+    });
+  });
+  renderPairingsEditor();
+}
+function updatePlayer(team, i, field, val) {
+  if (!requirePin()) { renderTeamsEditor(); return; }
+  const k = team==='a2' ? 'teamA2' : 'teamA5';
+  state[k][i][field] = field==='hi' ? parseFloat(val)||0 : val;
+  cloudPatch(`${k}/${i}/${field}`, state[k][i][field]);
+  renderAll(); renderPairingsEditor();
+}
+function renderCourseTable() {
+  let html='<tr><th>Hoyo</th><th>Par</th><th>Hdcp</th><th>Metros</th></tr>';
+  HOLES.slice(0,9).forEach(h=>html+=`<tr><td><b>${h.n}</b></td><td>${h.par}</td><td>${h.si}</td><td>${h.m}</td></tr>`);
+  html+=`<tr class="subtotal"><td>IDA</td><td>36</td><td>—</td><td>2.954</td></tr>`;
+  HOLES.slice(9).forEach(h=>html+=`<tr><td><b>${h.n}</b></td><td>${h.par}</td><td>${h.si}</td><td>${h.m}</td></tr>`);
+  html+=`<tr class="subtotal"><td>VUELTA</td><td>35</td><td>—</td><td>2.902</td></tr><tr class="total"><td>TOTAL</td><td>71</td><td>—</td><td>5.856</td></tr>`;
+  document.getElementById('course-table').innerHTML=html;
+}
+function resetScores() {
+  if (!requirePin() || !confirm('¿Seguro que quieres borrar todos los resultados?')) return;
+  state.resultsInd = Array.from({length:6}, ()=>Array(18).fill(null));
+  state.resultsPair = Array.from({length:3}, ()=>Array(18).fill(null));
+  cloudPatch('resultsInd', state.resultsInd);
+  cloudPatch('resultsPair', state.resultsPair);
+  renderAll(); toast('Resultados reiniciados');
+}
+function copyWhatsApp() {
+  const p2=document.getElementById('pts-a2').textContent, p5=document.getElementById('pts-a5').textContent;
+  const matches=state.format==='ind'?state.resultsInd:state.resultsPair;
+  let txt=`🏆 *ALJAMAR II ${p2} - ${p5} ALJAMAR V*\n⛳ Club Zaudín Golf (Par 71 • ${TEES[state.tee].label} • ${state.allowance}%)\n\n`;
+  matches.forEach((arr,idx)=>{ const info=getMatchInfo(idx); txt+=`P${idx+1}: ${info.n2} vs ${info.n5} → *${calcMatchStatus(arr).text}*\n`; });
+  navigator.clipboard.writeText(txt).then(()=>toast('Resumen copiado para WhatsApp'));
+}
+function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+
+renderAll();
+cloudPull(false);
+if (isCloudEnabled) setInterval(() => cloudPull(false), 10000);
+</script>
+</body>
+</html>
